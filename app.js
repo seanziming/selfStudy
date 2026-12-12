@@ -15,7 +15,7 @@ const paths = {
 };
 const cardWords = lessons.flatMap((lesson, number) => lesson.words.map(([lv, zh], index) => ({ id: number * 100 + index, lv, zh, number })));
 const localKey = 'riga-a1-study-v1';
-const defaults = { lessons: [], cards: {}, wrong: {}, attempts: [], drafts: {}, lesson11: {}, a1Vocabulary: {}, a1VocabularyRuns: [] };
+const defaults = { lessons: [], cards: {}, wrong: {}, attempts: [], drafts: {}, lesson11: {}, a1Vocabulary: {}, a1VocabularyRuns: [], grammarWork: {} };
 let saved;
 try { saved = { ...defaults, ...JSON.parse(localStorage.getItem(localKey) || '{}') }; }
 catch { saved = { ...defaults }; }
@@ -420,13 +420,7 @@ main.addEventListener('submit', event => {
     const results = document.getElementById('lesson11-result');
     results.focus();
   }
-  if (form.dataset.form === 'grammar') {
-    const topic = grammarTopics.find(item => item[0] === form.dataset.topic);
-    const value = new FormData(form).get('grammar-choice');
-    if (value === null) return flash('请先选择一个答案。');
-    const [, choices, correct, reason] = topic[7];
-    answer(form, Number(value) === correct, `答案：${choices[correct]}。${reason}`);
-  }
+  if (form.dataset.form === 'grammar') submitGrammarPractice(form);
   if (form.dataset.form === 'a1-vocabulary') submitVocabularyTest(form);
   if (form.dataset.form === 'objective') {
     const key = form.dataset.skill;
@@ -551,7 +545,7 @@ main.addEventListener('click', event => {
   if (action === 'record') record(trigger);
   if (action === 'letter') {
     const form = trigger.closest('form');
-    const target = id === 'lesson11-active'
+    const target = id === 'lesson11-active' || id === 'grammar-active'
       ? document.getElementById(form.dataset.editing) || form.querySelector('input[type="text"], textarea')
       : document.getElementById(id);
     const upper = event.shiftKey;

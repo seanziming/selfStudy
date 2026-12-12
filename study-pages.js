@@ -103,14 +103,15 @@ function grammarPage(id) {
   const topic = grammarTopics.find(item => item[0] === id);
   const references = `<section class="card lesson-nav"><h3>语法参考</h3><div class="buttons lesson-nav">${link('Laipa 12 章课本对照', '#a1')}${link('G1 课程表', '#classroom/08')}${grammarSources.map(([title, url]) => external(title, url)).join('')}</div></section>`;
   if (!topic) {
-    return head('A1 语法专区', '综合 G1 课堂、《Laipa A1》12 章和 e-Laipa 题型。每个主题都有中文讲解、拉中例句和自测。', '语法') +
+    return head('A1 语法专区', '30 个主题 · 每个主题 6 题。先看中文拆句，再用选择和填空检查自己会不会用。', '语法') +
       `<div class="fields"><label>搜索语法<input id="grammar-search" type="search" placeholder="位置格、过去时、lokatīvs…" autocomplete="off"></label></div>
       <p class="muted" id="grammar-count" aria-live="polite">${grammarTopics.length} 个主题</p>
       ${grammarGroups.map((group, index) => `<section class="section" data-grammar-group><div class="section-heading"><h2>${group}</h2></div>
-        <div class="grid three">${grammarTopics.filter(item => item[1] === index).map(([key, , title, lv, lessonsRef]) => `<a class="card card-link grammar-card" data-grammar-topic="${key}" href="#grammar/${key}"><span class="arr">${svg('arrow')}</span><h3>${h(title)}</h3><p lang="lv" class="latin">${h(lv)}</p><small>${h(lessonsRef)}</small></a>`).join('')}</div></section>`).join('')}
+        <div class="grid three">${grammarTopics.filter(item => item[1] === index).map(([key, , title, lv, lessonsRef]) => `<a class="card card-link grammar-card" data-grammar-topic="${key}" href="#grammar/${key}"><span class="arr">${svg('arrow')}</span><h3>${h(title)}</h3><p lang="lv" class="latin">${h(lv)}</p><small>${h(lessonsRef)} · 6 题</small></a>`).join('')}</div></section>`).join('')}
       ${references}`;
   }
-  const [key, group, title, lv, lessonsRef, rules, examples, quiz] = topic;
+  const [key, group, title, lv, lessonsRef, rules, examples] = topic;
+  const guide = grammarPractice[key];
   const bookChapters = laipaBook.flatMap((unit, index) => unit[5].includes(key) ? [[index + 1, unit[1]]] : []);
   const caseTable = key === 'cases' ? `<section class="card section"><h2>六类名词的单数变格例子</h2><div class="table-wrap">
     <table class="res-table case-table"><thead><tr>${['类别','主格 kas','属格 kā','与格 kam','宾格 ko','位置格 kur'].map(cell => `<th scope="col">${cell}</th>`).join('')}</tr></thead>
@@ -124,14 +125,99 @@ function grammarPage(id) {
     ].map((row, index) => `<tr><th scope="row">第 ${index + 1} 类</th>${row.map(cell => `<td lang="lv">${cell}</td>`).join('')}</tr>`).join('')}</tbody></table>
     </div></section>` : '';
   return head(h(title), `${h(lv)} · ${h(lessonsRef)}`, grammarGroups[group]) + `
-    <div class="buttons material-actions">${link('返回语法目录', '#grammar')}${['cases', 'locative', 'accusative', 'dative', 'genitive', 'prepositions'].includes(key) ? link('练第 11 课混合变格', '#classroom/01/cases') : ''}
+    <div class="buttons material-actions">${button('开始 6 题自测','grammar-jump','primary')}${link('返回语法目录', '#grammar')}${['cases', 'locative', 'accusative', 'dative', 'genitive', 'prepositions'].includes(key) ? link('练第 11 课混合变格', '#classroom/01/cases') : ''}
     ${bookChapters.map(([number, name]) => link('Laipa ' + number + ' · ' + name, '#a1/' + number)).join('')}</div>
     <div class="grid two grammar-detail">
-      <section class="card"><h2>中文讲解</h2><ul class="grammar-rules">${rules.map(rule => `<li>${h(rule)}</li>`).join('')}</ul></section>
-      <section class="card"><h2>双语例句</h2><dl class="grammar-examples">${examples.map(([sentence, translation]) => `<div><dt lang="lv">${h(sentence)}</dt><dd>${h(translation)}</dd></div>`).join('')}</dl></section>
-    </div>${caseTable}
-    <form class="card exercise section" data-form="grammar" data-topic="${key}"><h3>试一题</h3>
-      ${options(quiz, 'grammar-choice')}<div class="buttons"><button class="action primary">检查答案</button></div><div class="feedback" aria-live="polite" hidden></div></form>${references}`;
+      <section class="card grammar-rule-card"><h2>中文讲解</h2><ol class="grammar-rules">${rules.map(rule => `<li>${h(rule)}</li>`).join('')}</ol></section>
+      <section class="card grammar-walkthrough"><h2>分步拆句</h2><dl class="grammar-examples"><div><dt lang="lv">${h(guide.example[0])}</dt><dd>${h(guide.example[1])}</dd></div></dl>
+        <ol class="grammar-steps">${guide.steps.map(step => `<li>${h(step)}</li>`).join('')}</ol></section>
+    </div>
+    <section class="card section grammar-reference"><h2>用法速查</h2><div class="table-wrap">
+      <table class="res-table grammar-ref-table"><thead><tr><th scope="col">遇到的情况</th><th scope="col">怎么用</th><th scope="col">例句或词形</th></tr></thead>
+      <tbody>${grammarReference[key].map(([when, rule, sample]) => `<tr><th scope="row">${h(when)}</th><td>${h(rule)}</td><td lang="lv">${h(sample)}</td></tr>`).join('')}</tbody></table>
+      </div></section>${caseTable}
+    <section class="card section"><h2>更多双语例句</h2><dl class="grammar-examples grammar-example-grid">${examples.map(([sentence, translation]) => `<div><dt lang="lv">${h(sentence)}</dt><dd>${h(translation)}</dd></div>`).join('')}</dl></section>
+    ${grammarQuiz(topic)}${references}`;
+}
+
+function grammarWork(key) {
+  return saved.grammarWork[key] || { answers: [], checked: [] };
+}
+
+function grammarQuestions(key) {
+  return [grammarTopics.find(topic => topic[0] === key)[7], ...grammarPractice[key].questions];
+}
+
+function grammarCorrect(question, response) {
+  if (!response?.trim()) return false;
+  const [, choices, accepted] = question;
+  return choices ? Number(response) === accepted : accepted.some(value => normalizedAnswer(response) === normalizedAnswer(value));
+}
+
+function grammarFeedback(question, response) {
+  const [, choices, accepted, reason] = question;
+  const right = grammarCorrect(question, response);
+  const solution = choices ? choices[accepted] : accepted.join(' / ');
+  return `<strong class="${right ? 'good' : 'bad'}">${right ? '正确 ✓' : '再试试'}</strong>
+    <p>答案：<b>${h(solution)}</b></p><p>${h(reason)}</p>`;
+}
+
+function grammarQuiz(topic) {
+  const key = topic[0];
+  const state = grammarWork(key);
+  const questions = grammarQuestions(key);
+  const items = questions.map((question, index) => {
+    const [prompt, choices] = question;
+    const id = 'grammar-answer-' + index;
+    const value = state.answers[index] || '';
+    const checked = Boolean(state.checked[index]);
+    const order = choices ? choices.map((_, option) => option) : [];
+    if ((grammarTopics.indexOf(topic) + index) % 2) order.reverse();
+    const control = choices
+      ? `<fieldset><legend>${h(prompt)}</legend>${order.map(option => `<label class="choice"><input type="radio" name="${id}" value="${option}" data-grammar-answer="${index}" ${String(option) === value ? 'checked' : ''}><span>${h(choices[option])}</span></label>`).join('')}</fieldset>`
+      : `<label class="grammar-fill-label" for="${id}">${h(prompt)}</label><input id="${id}" type="text" data-grammar-answer="${index}" lang="lv" autocomplete="off" spellcheck="false" placeholder="输入答案" value="${h(value)}">`;
+    return `<article class="card grammar-question" data-grammar-question="${index}">
+      <div class="grammar-question-label"><span>第 ${index + 1} 题</span><span class="pill">${choices ? '选择' : '填空'}</span></div>
+      ${control}<div class="buttons lesson-nav">${button('检查本题','grammar-check','secondary',`data-index="${index}" aria-label="检查第 ${index + 1} 题"`)}</div>
+      <div class="feedback" data-grammar-feedback aria-live="polite" ${checked ? '' : 'hidden'}>${checked ? grammarFeedback(question,value) : ''}</div>
+    </article>`;
+  }).join('');
+  return `<form class="section" id="grammar-quiz" data-form="grammar" data-topic="${key}">
+    <div class="section-heading"><div><h2>6 道语法测试题</h2><p>可以逐题检查，也可以答完统一批改。拼写题会检查拉脱维亚语变音符号。</p></div></div>
+    <div class="lesson-keyboard"><small>特殊字符 · 点击可插入当前填空</small>${letters('grammar-active')}</div>
+    <div class="grid two grammar-questions">${items}</div>
+    <div class="card grammar-result"><div class="buttons"><button type="submit" class="action primary">批改全部</button>${button('清空并重做','grammar-reset')}</div>
+      <p class="muted" data-grammar-summary tabindex="-1" aria-live="polite">${grammarSummary(key)}</p></div>
+  </form>`;
+}
+
+function grammarSummary(key) {
+  const state = grammarWork(key);
+  const questions = grammarQuestions(key);
+  const answered = questions.filter((_, index) => state.answers[index]?.trim()).length;
+  const checked = questions.filter((_, index) => state.checked[index]).length;
+  const correct = questions.filter((question, index) => state.checked[index] && grammarCorrect(question, state.answers[index])).length;
+  return checked ? `已答 ${answered} / ${questions.length} · 已批改 ${checked} 题 · 答对 ${correct} 题` : `已答 ${answered} / ${questions.length}`;
+}
+
+function submitGrammarPractice(form, only) {
+  const key = form.dataset.topic;
+  const questions = grammarQuestions(key);
+  const state = grammarWork(key);
+  const indices = only === undefined ? questions.map((_, index) => index) : [only];
+  const answered = indices.filter(index => state.answers[index]?.trim());
+  if (!answered.length) return flash(only === undefined ? '请先完成至少一题。' : '请先选择或填写答案。');
+  for (const index of answered) {
+    state.checked[index] = true;
+    const feedback = form.querySelector(`[data-grammar-question="${index}"] [data-grammar-feedback]`);
+    feedback.innerHTML = grammarFeedback(questions[index], state.answers[index]);
+    feedback.hidden = false;
+  }
+  saved.grammarWork[key] = state;
+  persist();
+  const summary = form.querySelector('[data-grammar-summary]');
+  summary.textContent = grammarSummary(key);
+  if (only === undefined) summary.focus();
 }
 
 function installStudyPages() {
@@ -151,6 +237,18 @@ function installStudyPages() {
       }
       document.getElementById('grammar-count').textContent = total ? `${total} 个匹配主题` : '没有找到匹配的语法主题。';
     }
+    if (target.hasAttribute('data-grammar-answer')) {
+      const form = target.form;
+      const key = form.dataset.topic;
+      const state = grammarWork(key);
+      const index = Number(target.dataset.grammarAnswer);
+      state.answers[index] = target.value;
+      state.checked[index] = false;
+      saved.grammarWork[key] = state;
+      target.closest('[data-grammar-question]').querySelector('[data-grammar-feedback]').hidden = true;
+      form.querySelector('[data-grammar-summary]').textContent = grammarSummary(key);
+      persist();
+    }
     if (!target.hasAttribute('data-lesson11-answer')) return;
     const form = target.closest('form');
     const unit = form.dataset.unit;
@@ -165,8 +263,27 @@ function installStudyPages() {
     persist();
   });
   main.addEventListener('focusin', ({ target }) => {
-    if (target.matches('input[type="text"][data-lesson11-answer], textarea[data-lesson11-answer]')) {
+    if (target.matches('input[type="text"][data-lesson11-answer], textarea[data-lesson11-answer], input[type="text"][data-grammar-answer]')) {
       target.form.dataset.editing = target.id;
+    }
+  });
+  main.addEventListener('click', event => {
+    const action = event.target.closest('[data-action^="grammar-"]');
+    if (!action) return;
+    const form = action.form;
+    if (action.dataset.action === 'grammar-jump') {
+      const quiz = document.getElementById('grammar-quiz');
+      quiz.scrollIntoView();
+      quiz.querySelector('input').focus({ preventScroll: true });
+    }
+    if (action.dataset.action === 'grammar-check') submitGrammarPractice(form, Number(action.dataset.index));
+    if (action.dataset.action === 'grammar-reset') {
+      delete saved.grammarWork[form.dataset.topic];
+      persist();
+      render();
+      const quiz = document.getElementById('grammar-quiz');
+      quiz.scrollIntoView();
+      quiz.querySelector('input').focus({ preventScroll: true });
     }
   });
 }
