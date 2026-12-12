@@ -3,7 +3,7 @@
 const main = document.querySelector('main');
 const nav = document.querySelector('nav');
 const notice = document.querySelector('#notice');
-const pages = { home: '首页', learn: '课程', classroom: '课内资料', words: '词卡', practice: '专项练习', mock: '模拟考', resources: '资源' };
+const pages = { home: '首页', learn: '课程', classroom: '课内资料', grammar: '语法', words: '词卡', practice: '专项练习', mock: '模拟考', resources: '资源' };
 const skillKeys = Object.keys(skills);
 const paths = {
   listening: '<path d="M3 14v-3a9 9 0 0 1 18 0v3M3 13h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5Zm18 0h-3a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-5Z"/>',
@@ -15,7 +15,7 @@ const paths = {
 };
 const cardWords = lessons.flatMap((lesson, number) => lesson.words.map(([lv, zh], index) => ({ id: number * 100 + index, lv, zh, number })));
 const localKey = 'riga-a1-study-v1';
-const defaults = { lessons: [], cards: {}, wrong: {}, attempts: [], drafts: {} };
+const defaults = { lessons: [], cards: {}, wrong: {}, attempts: [], drafts: {}, lesson11: {} };
 let saved;
 try { saved = { ...defaults, ...JSON.parse(localStorage.getItem(localKey) || '{}') }; }
 catch { saved = { ...defaults }; }
@@ -92,7 +92,7 @@ function home() {
     </section>
     <section class="section"><div class="section-heading"><h2>四周复习路线</h2></div><div class="grid four">
       <article class="card"><small>第 1 周</small><h3>入门与发音</h3><p>学第 1–3 课，每天翻 8 张词卡，用字母表核对长短音。</p><p><a class="text-link" href="#learn/1">开始主题课 →</a></p></article>
-      <article class="card"><small>第 2 周</small><h3>练常见场景</h3><p>学第 4–8 课，分别练点餐、问路、谈天气和写便条。</p><p><a class="text-link" href="#classroom">复习课内资料 →</a></p></article>
+      <article class="card"><small>第 2 周</small><h3>练常见场景</h3><p>学第 4–8 课，分别练点餐、问路、谈天气和写便条。</p><p><a class="text-link" href="#classroom/01">练第 11 课</a> <span class="sep">/</span> <a class="text-link" href="#grammar">查语法</a></p></article>
       <article class="card"><small>第 3 周</small><h3>四项查漏</h3><p>做第一套小测，重练错题，给写作和口语各做一次自评。</p><p><a class="text-link" href="#mock">进入模拟考场 →</a></p></article>
       <article class="card"><small>第 4 周</small><h3>按正式题量练</h3><p>用第二套小测复查，再按官方样题的时长做完整一套。写作改用纸笔。</p><p>${external('VIAA A1 官方样题', resources[0][3])}</p></article>
     </div></section>`;
@@ -130,7 +130,7 @@ function fold(value) {
   return String(value).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 }
 
-function classroomPage(id) {
+function classroomPage(id, task) {
   const entry = classroom.find(item => item.id === id);
   if (!entry) {
     return head('课内资料', '13 份课件、作业和课程表。按标题、文件名或正文搜索。', '我的课堂') +
@@ -138,7 +138,8 @@ function classroomPage(id) {
       <p class="muted" id="material-count" aria-live="polite">${classroom.length} 份资料</p>
       <div class="grid three lesson-nav" id="material-list">${classroom.map((item, index) => `<a class="card card-link res-card" data-document="${item.id}" href="#classroom/${item.id}"><span class="pill">${item.kind}</span><h3>${classroomTopics[index][0]}</h3><p>${classroomTopics[index][1]}</p><small>${h(item.name)}</small></a>`).join('')}</div>`;
   }
-  const drill = classDrills.find(item => item[0] === id);
+  const interactive = id === '01';
+  const drill = interactive ? null : classDrills.find(item => item[0] === id);
   const drillForm = drill ? `<form class="card exercise" data-form="material" data-index="${id}"><h3>课内自测</h3><label for="material-answer">${h(drill[1])}</label><div class="fields"><input id="material-answer" data-latvian autocomplete="off" spellcheck="false" required></div>${letters('material-answer')}<button class="action primary">检查答案</button><div class="feedback" aria-live="polite" hidden></div></form>` : '';
   const view = entry.blocks.map(([kind, value]) => {
     if (kind === 'image') return `<a class="material-image" href="${h(value)}" target="_blank" rel="noopener"><img src="${h(value)}" alt="课件插图，点击放大" loading="lazy"></a>`;
@@ -149,7 +150,9 @@ function classroomPage(id) {
   return head(materialLabel(id), classroomTopics[Number(id) - 1][1], '课内资料') +
     `<div class="buttons material-actions">${link('返回资料列表', '#classroom')}<a class="action primary" href="${entry.url}" target="_blank" rel="noopener" download="${h(entry.name)}">打开或下载原件 · ${entry.kind}</a></div>${drillForm}
     ${entry.kind === 'PDF' ? `<details class="card exercise"><summary>预览原始字母表 PDF</summary><iframe class="pdf-frame" title="拉脱维亚语字母表" src="${entry.url}"></iframe></details>` : ''}
-    <section class="card document"><div class="row-title"><h2>原文与插图</h2><small>${h(entry.name)}</small></div>${view || '<p>请下载原件查看完整内容。</p>'}</section>`;
+    ${interactive
+      ? `${lesson11Page(task)}<details class="card document section"><summary>查看原文与插图</summary><small>${h(entry.name)}</small>${view}</details>`
+      : `<section class="card document"><div class="row-title"><h2>原文与插图</h2><small>${h(entry.name)}</small></div>${view || '<p>请下载原件查看完整内容。</p>'}</section>`}`;
 }
 
 function dueWords() {
@@ -316,6 +319,22 @@ function resourcesPage() {
   return head('官方考试与自学资源', '考试资料核对于 2026 年 12 月 12 日。', '资源') + `
     <section class="card"><h2>A1 考试速查</h2><div class="table-wrap"><table class="res-table"><thead><tr><th>项目</th><th>时长</th><th>形式</th><th>通过分数</th></tr></thead><tbody>${skillKeys.map((key, index) => `<tr><td>${skills[key][0]}</td><td>${index === 3 ? '约 ' : ''}${skills[key][3]} 分钟</td><td>${['电脑', '电脑', '纸笔', '视频或现场口试'][index]}</td><td>9 / 15</td></tr>`).join('')}</tbody></table></div><p>${external('VIAA 2026 年 A1 样题，第 3–5 页', resources[0][3])}</p></section>
     <section class="section"><div class="section-heading"><h2>样题、报名与课程</h2></div><div class="grid three">${resources.map(([type, title, description, href]) => `<article class="card res-card"><span class="pill">${type}</span><h3>${title}</h3><p>${description}</p>${external('打开资源', href)}</article>`).join('')}</div></section>
+    <section class="section" id="laipa"><div class="section-heading"><h2>《Laipa A1》课本与 PDF</h2></div>
+      <div class="grid three">
+        <article class="card res-card"><span class="pill">学生课本</span><h3>2024 年修订版</h3><p>184 页，ISBN 978-9934-617-51-5。可在语言署页面核对版本。</p>
+        ${external('出版社书目', 'https://valoda.lv/latviesu-valodas-macibu-gramata-pieaugusajiem-laipa-a1/')}</article>
+        <article class="card res-card"><span class="pill">第三方页面</span><h3>学生课本 PDF 页面</h3><p>Scribd 上的用户上传版本。按平台提示阅读或下载。</p>
+        ${external('打开 Scribd', 'https://www.scribd.com/document/665573592/a1-laipa-macibu-gramata-1')}</article>
+        <article class="card res-card"><span class="pill">网页版</span><h3>2014 年学生课本</h3><p>可在第三方页面按页浏览旧版学生课本。</p>
+        ${external('在线阅读 2014 年版', 'https://ru.djvu.online/file/67AhHlezNG4pC')}</article>
+        <article class="card res-card"><span class="pill">官方 PDF</span><h3>《Laipa》教师用书</h3><p>包含 12 个 A1 章节的教学说明，也可作为自学时的章节索引。</p>
+        ${external('打开教师用书 PDF', 'https://maciunmacies.valoda.lv/wp-content/uploads/2022/12/Laipa-A1_skolot%C4%81ja-gr%C4%81mata.pdf')}</article>
+        <article class="card res-card"><span class="pill">官方配套</span><h3>听力与自测</h3><p>按学生课本章节查找听力、听力文本、发音和自测练习。</p>
+        ${external('打开 Laipa A1 配套练习', 'https://maciunmacies.valoda.lv/speles/Laipa/a1.html')}</article>
+        <article class="card res-card"><span class="pill">官方自学</span><h3>e-Laipa A1 学习材料</h3><p>直接进入你分享的 e-Laipa 学习页面。</p>
+        ${external('打开 e-Laipa A1 学习材料', 'https://elaipa.lv/materials/A1/2CA71105-5AE9-9703-A14E-E6996964768C')}</article>
+      </div>
+    </section>
     <p class="audio-status lesson-nav">内置语音使用 ${external('Piper 的拉脱维亚语 Aivars 音色', 'https://huggingface.co/RaivisDejus/Piper-lv_LV-Aivars-medium')}。VIAA 原声及 Laipa 发音模块提供真人示范。</p>`;
 }
 
@@ -336,7 +355,7 @@ function focusAction(action) {
 }
 
 function render(focus = false) {
-  const [raw, param] = location.hash.slice(1).split('/');
+  const [raw, param, subpage] = location.hash.slice(1).split('/');
   const page = Object.hasOwn(pages, raw) ? raw : 'home';
   const leavingMock = activeRoute === 'mock' && page !== 'mock' && mock?.phase === 'taking';
   if (leavingMock) captureMock(main.querySelector('[data-form="mock"]'));
@@ -344,7 +363,7 @@ function render(focus = false) {
   stopRecording();
   activeRoute = page;
   nav.innerHTML = Object.entries(pages).map(([key, label]) => `<a href="#${key}" ${key === page ? 'aria-current="page"' : ''}>${label}</a>`).join('');
-  main.innerHTML = ({ home, learn, classroom: classroomPage, words, practice, mock: mockPage, resources: resourcesPage })[page](param);
+  main.innerHTML = ({ home, learn, classroom: classroomPage, grammar: grammarPage, words, practice, mock: mockPage, resources: resourcesPage })[page](param, subpage);
   const resume = main.querySelector('[data-form="mock"]');
   if (resume) {
     for (const input of resume.querySelectorAll('input[type="radio"]')) input.checked = mock.answers[input.name] === Number(input.value);
@@ -352,8 +371,9 @@ function render(focus = false) {
   }
   if (focus) {
     main.focus({ preventScroll: true });
-    window.scrollTo(0, 0);
+    if (page !== 'resources' || param !== 'laipa') window.scrollTo(0, 0);
   }
+  if (page === 'resources' && param === 'laipa') requestAnimationFrame(() => document.getElementById('laipa')?.scrollIntoView());
 }
 
 function answer(form, success, message) {
@@ -383,6 +403,23 @@ main.addEventListener('submit', event => {
     const [, , correct, reason] = classDrills.find(item => item[0] === form.dataset.index);
     const value = form.querySelector('input').value.trim().normalize('NFC').toLowerCase();
     answer(form, value === correct, `答案：${correct}。${reason}`);
+  }
+  if (form.dataset.form === 'lesson11') {
+    const unit = form.dataset.unit;
+    const state = lesson11State(unit);
+    state.checked = true;
+    saved.lesson11[unit] = state;
+    persist();
+    render();
+    const results = document.getElementById('lesson11-result');
+    results.focus();
+  }
+  if (form.dataset.form === 'grammar') {
+    const topic = grammarTopics.find(item => item[0] === form.dataset.topic);
+    const value = new FormData(form).get('grammar-choice');
+    if (value === null) return flash('请先选择一个答案。');
+    const [, choices, correct, reason] = topic[7];
+    answer(form, Number(value) === correct, `答案：${choices[correct]}。${reason}`);
   }
   if (form.dataset.form === 'objective') {
     const key = form.dataset.skill;
@@ -506,7 +543,10 @@ main.addEventListener('click', event => {
   if (action === 'audio') play(trigger);
   if (action === 'record') record(trigger);
   if (action === 'letter') {
-    const target = document.getElementById(id);
+    const form = trigger.closest('form');
+    const target = id === 'lesson11-active'
+      ? document.getElementById(form.dataset.editing) || form.querySelector('input[type="text"], textarea')
+      : document.getElementById(id);
     const upper = event.shiftKey;
     target.setRangeText(upper ? letter.toUpperCase() : letter, target.selectionStart, target.selectionEnd, 'end');
     target.focus();
@@ -588,6 +628,7 @@ main.addEventListener('change', event => {
 window.addEventListener('hashchange', () => render(true));
 window.addEventListener('pagehide', () => { stopAudio(); stopRecording(); });
 window.speechSynthesis?.getVoices();
+installStudyPages();
 setInterval(() => {
   if (mock?.phase !== 'taking') return;
   const seconds = remaining();
