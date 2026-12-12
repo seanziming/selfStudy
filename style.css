@@ -13,3 +13,5 @@ main{min-height:72vh;padding-block:28px 44px}.hero{position:relative;display:gri
 @media(max-width:420px){.study-lead{display:block}.study-progress{max-width:175px;margin-top:8px}.lesson-menu a{font-size:12px;padding:6px 4px;grid-template-columns:18px minmax(0,1fr) 12px}}
 @media(min-width:721px){.lesson-menu{position:sticky;top:12px}}
 @media(min-width:1080px){.lesson-visual-work{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);align-items:start;gap:12px}}
+.laipa-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px;margin-top:12px}.laipa-links a{border-bottom:1px solid var(--line);padding:4px 0}.study-task-label{font-size:13px;font-weight:650;color:var(--wine);margin:18px 0 6px}.vocab-dashboard{align-items:start}.vocab-entry{display:flex;align-items:center;justify-content:space-between;gap:10px}.vocab-entry h3{overflow-wrap:anywhere}.vocab-entry .buttons{flex-shrink:0}.vocab-entry p{margin:4px 0}.vocab-dashboard .fields{flex-wrap:wrap}
+@media(max-width:850px){.vocab-entry{align-items:start;flex-direction:column}.top-inner{gap:9px}nav a{padding-inline:9px}}

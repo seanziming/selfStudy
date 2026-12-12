@@ -3,7 +3,7 @@
 const main = document.querySelector('main');
 const nav = document.querySelector('nav');
 const notice = document.querySelector('#notice');
-const pages = { home: '首页', learn: '课程', classroom: '课内资料', grammar: '语法', words: '词卡', practice: '专项练习', mock: '模拟考', resources: '资源' };
+const pages = { home: '首页', a1: 'A1 路线', learn: '课程', classroom: '课内资料', grammar: '语法', vocabulary: 'A1 单词', practice: '专项练习', mock: '模拟考', resources: '资源' };
 const skillKeys = Object.keys(skills);
 const paths = {
   listening: '<path d="M3 14v-3a9 9 0 0 1 18 0v3M3 13h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5Zm18 0h-3a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-5Z"/>',
@@ -15,7 +15,7 @@ const paths = {
 };
 const cardWords = lessons.flatMap((lesson, number) => lesson.words.map(([lv, zh], index) => ({ id: number * 100 + index, lv, zh, number })));
 const localKey = 'riga-a1-study-v1';
-const defaults = { lessons: [], cards: {}, wrong: {}, attempts: [], drafts: {}, lesson11: {} };
+const defaults = { lessons: [], cards: {}, wrong: {}, attempts: [], drafts: {}, lesson11: {}, a1Vocabulary: {}, a1VocabularyRuns: [] };
 let saved;
 try { saved = { ...defaults, ...JSON.parse(localStorage.getItem(localKey) || '{}') }; }
 catch { saved = { ...defaults }; }
@@ -64,37 +64,36 @@ function persist() {
   catch { flash('浏览器禁用了本地存储，本次进度仅保留在当前页面。'); }
 }
 
-function skillCards() {
+function skillCards(chapter = '') {
   return skillKeys.map(key => {
     const [zh, lv, description] = skills[key];
-    return `<a class="card card-link" href="#practice/${key}"><span class="arr">${svg('arrow')}</span><span class="icon ${key}">${svg(key)}</span><h3 class="skill-title">${zh}<span lang="lv">${lv}</span></h3><p>${description}</p></a>`;
+    return `<a class="card card-link" href="#practice/${key}${chapter}"><span class="arr">${svg('arrow')}</span><span class="icon ${key}">${svg(key)}</span><h3 class="skill-title">${zh}<span lang="lv">${lv}</span></h3><p>${description}</p></a>`;
   }).join('');
 }
 
 function home() {
   const completed = saved.lessons.length;
-  const next = lessons.findIndex((_, index) => !saved.lessons.includes(index));
   const due = dueWords().length;
   return `
     <section class="hero"><img class="hero-photo" src="riga.webp" alt="" fetchpriority="high"><div class="hero-copy">
       <span class="hero-kicker">拉脱维亚语 A1 学习与备考</span>
       <h1 class="latin" lang="lv">Sveiki!</h1>
       <h2>从第一句到 A1 考场</h2>
-      <p>用中文打基础，复习你的课件，再练国家语言考试的听、读、写、说。</p>
-      <div class="buttons">${link(completed ? '继续学习' : '开始第一课', next < 0 ? '#learn' : '#learn/' + (next + 1), 'primary', 'arrow')}${link('复习我的课件', '#classroom')}</div>
+      <p>沿《Laipa A1》12 章学习，练词汇、语法和听说读写，再用模拟考检查短板。</p>
+      <div class="buttons">${link('进入 12 章 A1 路线', '#a1', 'primary', 'arrow')}${link('A1 单词自测', '#vocabulary')}</div>
     </div><span class="photo-label" lang="lv">Vecrīga · Latvija</span></section>
     <section class="section"><div class="section-heading"><div><h2>四项专项练习</h2><p>从日常场景练起，找出需要加强的单项。</p></div><a class="text-link" href="#mock">进入模拟考 →</a></div>
       <div class="grid four">${skillCards()}</div></section>
     <section class="section grid home-bottom">
       <div class="card"><h3>我的学习进度</h3><div class="stats"><div class="stat"><b>${completed}/${lessons.length}</b><span>完成课程</span></div><div class="stat"><b>${due}</b><span>到期词卡</span></div><div class="stat"><b>${saved.attempts.length}</b><span>已交模拟考</span></div></div>
-        <progress value="${completed}" max="${lessons.length}" aria-label="课程完成进度"></progress><p><a class="text-link" href="#words/due">复习到期词卡</a> <span class="sep">/</span> <a class="text-link" href="#practice/wrong">打开错题本</a></p></div>
+        <progress value="${completed}" max="${lessons.length}" aria-label="课程完成进度"></progress><p><a class="text-link" href="#words/due">复习到期词卡</a> <span class="sep">/</span> <a class="text-link" href="#practice/wrong">打开错题本</a> <span class="sep">/</span> <a class="text-link" href="#classroom">复习课件</a></p></div>
       <div class="card exam-strip"><span class="eyebrow">VVPP · A1</span><h3>听、读、写、说各须达到 9 / 15</h3><p>正式 A1 每项满分 15 分。用 2026 年官方样题体验完整题量和评分标准。</p><a class="text-link" href="#resources">查看官方考试资料 →</a></div>
     </section>
     <section class="section"><div class="section-heading"><h2>四周复习路线</h2></div><div class="grid four">
-      <article class="card"><small>第 1 周</small><h3>入门与发音</h3><p>学第 1–3 课，每天翻 8 张词卡，用字母表核对长短音。</p><p><a class="text-link" href="#learn/1">开始主题课 →</a></p></article>
-      <article class="card"><small>第 2 周</small><h3>练常见场景</h3><p>学第 4–8 课，分别练点餐、问路、谈天气和写便条。</p><p><a class="text-link" href="#classroom/01">练第 11 课</a> <span class="sep">/</span> <a class="text-link" href="#grammar">查语法</a></p></article>
-      <article class="card"><small>第 3 周</small><h3>四项查漏</h3><p>做第一套小测，重练错题，给写作和口语各做一次自评。</p><p><a class="text-link" href="#mock">进入模拟考场 →</a></p></article>
-      <article class="card"><small>第 4 周</small><h3>按正式题量练</h3><p>用第二套小测复查，再按官方样题的时长做完整一套。写作改用纸笔。</p><p>${external('VIAA A1 官方样题', resources[0][3])}</p></article>
+      <article class="card"><small>第 1 周</small><h3>自我介绍与住处</h3><p>学 Laipa 第 1–4 章，识读表格，能介绍自己和家人。</p><p><a class="text-link" href="#a1/1">开始第一章 →</a></p></article>
+      <article class="card"><small>第 2 周</small><h3>在城市里办事</h3><p>学第 5–8 章，练时间、交通、买东西和点餐。</p><p><a class="text-link" href="#a1/5">从交通开始 →</a></p></article>
+      <article class="card"><small>第 3 周</small><h3>表达安排与需求</h3><p>学第 9–12 章，练预约、旅行、学习和工作。做一次词义或拼写自测。</p><p><a class="text-link" href="#vocabulary">检验词汇量 →</a></p></article>
+      <article class="card"><small>第 4 周</small><h3>限时训练与正式样题</h3><p>分项检查薄弱点，再按 VIAA 样题的题量和时长练一套。</p><p><a class="text-link" href="#mock">查看模拟考场 →</a></p></article>
     </div></section>`;
 }
 
@@ -215,8 +214,10 @@ function openTask(key, index, mode) {
     </section>`;
 }
 
-function practice(param) {
-  const sub = `<div class="subnav">${skillKeys.map(key => `<a href="#practice/${key}" ${key === param ? 'aria-current="page"' : ''}>${skills[key][0]}</a>`).join('')}<a href="#practice/wrong" ${param === 'wrong' ? 'aria-current="page"' : ''}>错题本（${Object.keys(saved.wrong).length}）</a></div>`;
+function practice(param, number) {
+  const chapter = laipaBook[Number(number) - 1];
+  const suffix = chapter ? '/' + number : '';
+  const sub = `<div class="subnav">${skillKeys.map(key => `<a href="#practice/${key}${suffix}" ${key === param ? 'aria-current="page"' : ''}>${skills[key][0]}</a>`).join('')}<a href="#practice/wrong" ${param === 'wrong' ? 'aria-current="page"' : ''}>错题本（${Object.keys(saved.wrong).length}）</a></div>`;
   if (param === 'wrong') {
     return head('错题本', '听力和阅读答错后会自动收录，重做答对即可移出。', '专项练习') + sub +
       (Object.keys(saved.wrong).length ? Object.keys(saved.wrong).map(id => {
@@ -226,10 +227,15 @@ function practice(param) {
   }
   if (!skills[param]) return head('专项练习', '四项都练，及时回看解释和参考表达。', '练习') + sub + `<div class="grid four">${skillCards()}</div>`;
   const [zh, lv, description] = skills[param];
+  const entries = objective[param] || expressive[param];
+  const section = `<div class="fields"><label>按 Laipa 主题练习<select id="a1-practice-chapter" data-skill="${param}"><option value="">全部练习</option>${laipaBook.map((unit, index) => `<option value="${index+1}" ${Number(number) === index+1 ? 'selected' : ''}>${index+1}. ${h(unit[1])}</option>`).join('')}</select></label></div>${chapter ? `<p class="material-actions"><a class="text-link" href="#a1/${number}">返回本章路线与 e-Laipa 原练习 →</a></p>` : ''}`;
   return head(zh + '训练', description + '。' + (param === 'listening' ? ' 内置练习使用合成音，可配合官方真人录音。' : ''), lv) + sub +
-    (objective[param]
-      ? objective[param].map((_, index) => choicesForm(param, index, 'practice')).join('')
-      : expressive[param].map((_, index) => openTask(param, index, 'practice')).join(''));
+    section + entries.map((_, index) => {
+      if (chapter && index !== a1PracticeStart[param] + Number(number) - 1) return '';
+      const newIndex = index - a1PracticeStart[param];
+      const title = newIndex >= 0 ? `<div class="study-task-label">Laipa 第 ${newIndex+1} 章 · ${h(laipaBook[newIndex][1])}</div>` : '';
+      return title + (objective[param] ? choicesForm(param, index, 'practice') : openTask(param, index, 'practice'));
+    }).join('');
 }
 
 function formatClock(seconds) {
@@ -253,7 +259,7 @@ function mockPage() {
   }
   if (mock?.phase === 'review') return results();
   return head('A1 模拟考场', '原创缩短练习用来诊断四项短板。需要完整题量时，可直接做 VIAA 官方样题。', 'VVPP 备考') +
-    `<div class="grid two">${['日常信息与见面', '出行、安排与邀请'].map((topic, index) => `<section class="card"><span class="pill">20 分钟 · 四项</span><h2 class="lesson-block">第 ${index + 1} 套 · ${topic}</h2><p>听力和阅读各 5 题，写作和口语各 2 个任务。</p><div class="buttons lesson-nav">${button('开始计时', 'start-mock', 'primary', `data-set="${index}"`)}</div></section>`).join('')}</div>
+    `<div class="grid two">${['日常信息与见面', '出行、安排与邀请', '报名、住处与交通', '作息、购物与旅行'].map((topic, index) => `<section class="card"><span class="pill">20 分钟 · 四项</span><h2 class="lesson-block">第 ${index + 1} 套 · ${topic}</h2><p>听力和阅读各 5 题，写作和口语各 2 个任务。</p><div class="buttons lesson-nav">${button('开始计时', 'start-mock', 'primary', `data-set="${index}"`)}</div></section>`).join('')}</div>
     <section class="card section"><h3>正式 A1 考试</h3><p>听力、阅读、写作各 20 分钟，口语约 10 分钟。每项满分 15 分，均须达到 9 分。</p><p>${external('VIAA 2026 年 A1 样题与评分标准', resources[0][3])}</p></section>
     ${saved.attempts.length ? `<section class="card attempts"><h3>最近模拟记录</h3><ul>${saved.attempts.slice(-8).reverse().map(attempt => `<li>${h(new Date(attempt.date).toLocaleString('zh-CN'))} · 第 ${attempt.set + 1} 套 · ${skillKeys.map(key => `${skills[key][0]} ${attempt.scores[key] ?? '待自评'}/${objective[key] ? 5 : 10}`).join(' · ')}</li>`).join('')}</ul></section>` : ''}`;
 }
@@ -362,8 +368,8 @@ function render(focus = false) {
   stopAudio();
   stopRecording();
   activeRoute = page;
-  nav.innerHTML = Object.entries(pages).map(([key, label]) => `<a href="#${key}" ${key === page ? 'aria-current="page"' : ''}>${label}</a>`).join('');
-  main.innerHTML = ({ home, learn, classroom: classroomPage, grammar: grammarPage, words, practice, mock: mockPage, resources: resourcesPage })[page](param, subpage);
+  nav.innerHTML = Object.entries(pages).map(([key, label]) => `<a href="#${key}" ${key === (page === 'words' ? 'vocabulary' : page) ? 'aria-current="page"' : ''}>${label}</a>`).join('');
+  main.innerHTML = ({ home, a1: laipaPage, learn, classroom: classroomPage, grammar: grammarPage, words, vocabulary: vocabularyPage, practice, mock: mockPage, resources: resourcesPage })[page](param, subpage);
   const resume = main.querySelector('[data-form="mock"]');
   if (resume) {
     for (const input of resume.querySelectorAll('input[type="radio"]')) input.checked = mock.answers[input.name] === Number(input.value);
@@ -421,6 +427,7 @@ main.addEventListener('submit', event => {
     const [, choices, correct, reason] = topic[7];
     answer(form, Number(value) === correct, `答案：${choices[correct]}。${reason}`);
   }
+  if (form.dataset.form === 'a1-vocabulary') submitVocabularyTest(form);
   if (form.dataset.form === 'objective') {
     const key = form.dataset.skill;
     const value = new FormData(form).get(`q-${key}-${index}`);
@@ -629,6 +636,7 @@ window.addEventListener('hashchange', () => render(true));
 window.addEventListener('pagehide', () => { stopAudio(); stopRecording(); });
 window.speechSynthesis?.getVoices();
 installStudyPages();
+installA1Pages();
 setInterval(() => {
   if (mock?.phase !== 'taking') return;
   const seconds = remaining();

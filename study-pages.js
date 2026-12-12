@@ -101,9 +101,9 @@ function lesson11Page(task) {
 
 function grammarPage(id) {
   const topic = grammarTopics.find(item => item[0] === id);
-  const references = `<section class="card lesson-nav"><h3>语法参考</h3><div class="buttons lesson-nav">${link('G1 课程表', '#classroom/08')}${grammarSources.map(([title, url]) => external(title, url)).join('')}</div></section>`;
+  const references = `<section class="card lesson-nav"><h3>语法参考</h3><div class="buttons lesson-nav">${link('Laipa 12 章课本对照', '#a1')}${link('G1 课程表', '#classroom/08')}${grammarSources.map(([title, url]) => external(title, url)).join('')}</div></section>`;
   if (!topic) {
-    return head('A1 语法专区', '按 G1 第 1–13 课和语言署 A1 大纲整理。每个主题都有中文讲解、拉中例句和自测。', '语法') +
+    return head('A1 语法专区', '综合 G1 课堂、《Laipa A1》12 章和 e-Laipa 题型。每个主题都有中文讲解、拉中例句和自测。', '语法') +
       `<div class="fields"><label>搜索语法<input id="grammar-search" type="search" placeholder="位置格、过去时、lokatīvs…" autocomplete="off"></label></div>
       <p class="muted" id="grammar-count" aria-live="polite">${grammarTopics.length} 个主题</p>
       ${grammarGroups.map((group, index) => `<section class="section" data-grammar-group><div class="section-heading"><h2>${group}</h2></div>
@@ -111,6 +111,7 @@ function grammarPage(id) {
       ${references}`;
   }
   const [key, group, title, lv, lessonsRef, rules, examples, quiz] = topic;
+  const bookChapters = laipaBook.flatMap((unit, index) => unit[5].includes(key) ? [[index + 1, unit[1]]] : []);
   const caseTable = key === 'cases' ? `<section class="card section"><h2>六类名词的单数变格例子</h2><div class="table-wrap">
     <table class="res-table case-table"><thead><tr>${['类别','主格 kas','属格 kā','与格 kam','宾格 ko','位置格 kur'].map(cell => `<th scope="col">${cell}</th>`).join('')}</tr></thead>
     <tbody>${[
@@ -123,7 +124,8 @@ function grammarPage(id) {
     ].map((row, index) => `<tr><th scope="row">第 ${index + 1} 类</th>${row.map(cell => `<td lang="lv">${cell}</td>`).join('')}</tr>`).join('')}</tbody></table>
     </div></section>` : '';
   return head(h(title), `${h(lv)} · ${h(lessonsRef)}`, grammarGroups[group]) + `
-    <div class="buttons material-actions">${link('返回语法目录', '#grammar')}${['cases', 'locative', 'accusative', 'dative', 'genitive', 'prepositions'].includes(key) ? link('练第 11 课混合变格', '#classroom/01/cases') : ''}</div>
+    <div class="buttons material-actions">${link('返回语法目录', '#grammar')}${['cases', 'locative', 'accusative', 'dative', 'genitive', 'prepositions'].includes(key) ? link('练第 11 课混合变格', '#classroom/01/cases') : ''}
+    ${bookChapters.map(([number, name]) => link('Laipa ' + number + ' · ' + name, '#a1/' + number)).join('')}</div>
     <div class="grid two grammar-detail">
       <section class="card"><h2>中文讲解</h2><ul class="grammar-rules">${rules.map(rule => `<li>${h(rule)}</li>`).join('')}</ul></section>
       <section class="card"><h2>双语例句</h2><dl class="grammar-examples">${examples.map(([sentence, translation]) => `<div><dt lang="lv">${h(sentence)}</dt><dd>${h(translation)}</dd></div>`).join('')}</dl></section>
