@@ -1,0 +1,167 @@
+const skills = {
+  listening: ['听力', 'Klausīšanās', '听公告、价格和简短对话', 20],
+  reading: ['阅读', 'Lasīšana', '读通知、留言和日常短文', 20],
+  writing: ['写作', 'Rakstīšana', '练表格、便条和简短回复', 20],
+  speaking: ['口语', 'Runāšana', '练自我介绍、问答和情景对话', 10],
+};
+
+const lessons = [
+  {
+    title: '字母与初次见面', lv: 'Alfabēts un iepazīšanās', materials: ['07', '13'],
+    goal: '能打招呼、说出名字、来自哪里和住在哪儿。',
+    note: '拉脱维亚语有 33 个字母。ā、ē、ī、ū 是长元音，读音要比 a、e、i、u 拉长。请特别区分 c /ts/ 和 č /tʃ/、s 和 š，以及 z 和 ž。Mani sauc… 后面接名字。',
+    example: 'Labdien! Mani sauc Anna. Es esmu no Ķīnas. Es dzīvoju Rīgā.',
+    translation: '您好！我叫安娜。我来自中国。我住在里加。',
+    words: [['Labdien!', '您好！'], ['Sveiki!', '你好！'], ['Uz redzēšanos!', '再见！'], ['Paldies!', '谢谢！'], ['Lūdzu!', '请；不客气！'], ['Mani sauc…', '我叫……'], ['Es esmu no Ķīnas.', '我来自中国。'], ['Es dzīvoju Rīgā.', '我住在里加。']],
+    question: ['哪句表示“我来自中国”？', ['Es esmu no Ķīnas.', 'Es dzīvoju Rīgā.', 'Mani sauc Anna.'], 0, 'no 表示“来自”，Ķīnas 是 Ķīna 的属格。'],
+  },
+  {
+    title: '数字、时间与日期', lv: 'Skaitļi, laiks un datumi', materials: ['01', '02', '03', '08'],
+    goal: '听懂常见时间、价格和约见日期。',
+    note: '先练 1–10，再用 pusseptiņi（六点半）练习“半到下一小时”的表达。在整点加上分钟也可以说 seši un trīsdesmit。用 cikos 问“几点”。表示事件发生在哪个月，可说 janvārī（在一月）。',
+    example: 'Cikos sākas nodarbība? Pulksten sešos. Nākamā nodarbība ir pirmdien.',
+    translation: '课几点开始？六点。下次课在星期一。',
+    words: [['viens, divi, trīs', '一、二、三'], ['četri, pieci, seši', '四、五、六'], ['septiņi, astoņi, deviņi, desmit', '七、八、九、十'], ['cikos?', '几点？'], ['pusseptiņi', '六点半'], ['pirmdien', '在星期一'], ['janvārī', '在一月'], ['eiro', '欧元']],
+    question: ['Pusseptiņi 是几点？', ['7:30', '6:30', '7:00'], 1, 'Pusseptiņi 指离七点还有半小时。'],
+  },
+  {
+    title: '家人、住处与所有关系', lv: 'Ģimene un dzīvesvieta', materials: ['01', '13'],
+    goal: '介绍家人、住址和年龄，并练习表示所属关系。',
+    note: 'Man ir… 表示“我有……”，否定可以说 Man nav…，此时后面的名词通常用属格。manas mātes（我妈妈的）也是属格结构。',
+    example: 'Man ir viena māsa. Mana māsa dzīvo Jelgavā. Man nav brāļa.',
+    translation: '我有一个姐姐或妹妹。她住在叶尔加瓦。我没有兄弟。',
+    words: [['ģimene', '家庭'], ['māte', '妈妈'], ['tēvs', '爸爸'], ['māsa', '姐妹'], ['brālis', '兄弟'], ['vecāki', '父母'], ['dzīvoklis', '公寓'], ['adrese', '地址']],
+    question: ['“我没有兄弟”怎么说？', ['Man ir brālis.', 'Es esmu brālis.', 'Man nav brāļa.'], 2, '用 man nav 表示没有，brālis 在此变为属格 brāļa。'],
+  },
+  {
+    title: '买菜、点餐与表达喜好', lv: 'Veikals un kafejnīca', materials: ['01', '09', '10', '11', '12'],
+    goal: '能问价、点单和表达想要或喜欢什么。',
+    note: 'Es gribu + 不定式表示想做某事。点单可以说 Es gribētu tēju（我想要茶），tēju 是 tēja 的宾格。Man garšo zupa 表示“我喜欢喝汤”，zupa 保持主格。可用 Vai jūs gribētu…? 礼貌询问。',
+    example: 'Es gribētu tēju un kūku, lūdzu. Cik tas maksā? Trīs eiro.',
+    translation: '我想要茶和蛋糕，谢谢。多少钱？三欧元。',
+    words: [['Es gribu ēst.', '我想吃东西。'], ['Es negribu dzert.', '我不想喝。'], ['Protams!', '当然！'], ['ābols', '苹果'], ['maize', '面包'], ['zupa', '汤'], ['kūka', '蛋糕'], ['Cik tas maksā?', '这多少钱？']],
+    question: ['“我想要茶”的礼貌说法是哪句？', ['Man negaršo tēja.', 'Es gribētu tēju.', 'Vai jums garšo tēja?'], 1, 'gribētu 常用于礼貌请求，tēja 的宾格是 tēju。'],
+  },
+  {
+    title: '城市、交通与问路', lv: 'Pilsēta un transports', materials: ['08', '13'],
+    goal: '问地点，在车站买票，区分所在地点和目的地。',
+    note: 'Kur? 问“在哪里”，用位置格，如 Rīgā。Uz kurieni? 问“去哪里”，例如 braukt uz Rīgu。ar autobusu 表示坐公交车。',
+    example: 'Kur ir stacija? Ejiet taisni! Es braucu uz Rīgu ar autobusu.',
+    translation: '车站在哪里？请直走！我坐公交车去里加。',
+    words: [['stacija', '车站'], ['pietura', '站点'], ['vilciens', '火车'], ['autobuss', '公交车'], ['biļete', '车票'], ['taisni', '直走'], ['pa labi', '向右'], ['pa kreisi', '向左']],
+    question: ['哪句表达“我去里加”？', ['Es dzīvoju Rīgā.', 'Es esmu Rīgā.', 'Es braucu uz Rīgu.'], 2, 'uz Rīgu 表示目的地。'],
+  },
+  {
+    title: '天气、四季与形容词', lv: 'Laikapstākļi un gadalaiki', materials: ['02', '03', '04', '11', '12'],
+    goal: '描述当天的天气，判断常见形容词词尾。',
+    note: '形容词和名词配合。laiks 是阳性，saulains laiks 表示晴朗天气。temperatūra 是阴性，zema temperatūra 表示低温。比较两个地方可用 siltāks nekā（比……更暖）。',
+    example: 'Šodien Rīgā līst lietus. Rīt būs saulains laiks. Temperatūra būs divpadsmit grādi.',
+    translation: '今天里加下雨。明天晴天。气温会是十二度。',
+    words: [['saulains', '晴朗的'], ['lietains', '多雨的'], ['mākoņains', '多云的'], ['sniegains', '多雪的'], ['vējains', '有风的'], ['Līst lietus.', '下雨了。'], ['Snieg sniegs.', '下雪了。'], ['pavasaris, vasara, rudens, ziema', '春、夏、秋、冬']],
+    question: ['为 Šodien temperatūra ir ___ 选词。', ['zems', 'zemi', 'zema'], 2, 'temperatūra 是阴性单数主格，配 zema。'],
+  },
+  {
+    title: '动词变位与日常频率', lv: 'Darbības vārdi un ikdiena', materials: ['05', '06', '10', '13'],
+    goal: '能说自己或家人在哪里工作、常做什么。',
+    note: '用第二类动词 strādāt 练现在时：es strādāju、tu strādā、viņš/viņa strādā、mēs strādājam、jūs strādājat、viņi/viņas strādā。mācīt 是教，mācīties 是学。',
+    example: 'Es strādāju birojā. Mēs dažreiz gatavojam ēst. Viņa bieži spēlē ģitāru.',
+    translation: '我在办公室工作。我们有时做饭。她经常弹吉他。',
+    words: [['strādāt', '工作'], ['mācīties', '学习'], ['gatavot ēst', '做饭'], ['spēlēt ģitāru', '弹吉他'], ['vienmēr', '总是'], ['bieži', '经常'], ['dažreiz', '有时'], ['reti / nekad', '很少 / 从不']],
+    question: ['为 Mēs ___ birojā 选择 strādāt 的正确形式。', ['strādāju', 'strādājam', 'strādājat'], 1, 'mēs（我们）在这个动词的现在时形式中用 -jam。'],
+  },
+  {
+    title: '表格、便条与考场指令', lv: 'Veidlapas un norādījumi', materials: ['08', '10'],
+    goal: '读懂表格字段和考场指令，写一张简短便条。',
+    note: '先确认谁、在哪儿、什么时间、做什么。填写表格时注意区分 vārds（名）与 uzvārds（姓）。写便条可用 Labdien! 开头，交代事情，再用 Ar cieņu 或名字收尾。',
+    example: 'Labdien! Rīt pulksten 15.00 es nevaru atnākt. Vai mēs varam tikties piektdien? Anna',
+    translation: '您好！我明天 15:00 来不了。我们可以星期五见面吗？安娜',
+    words: [['vārds', '名'], ['uzvārds', '姓'], ['tālrunis', '电话号码'], ['Klausieties!', '请听！'], ['Lasiet!', '请读！'], ['Rakstiet!', '请写！'], ['Atbildiet!', '请回答！'], ['Izvēlieties!', '请选择！']],
+    question: ['Rakstiet! 是哪条指令？', ['请阅读！', '请写！', '请选择！'], 1, 'rakstīt 表示写。'],
+  },
+];
+
+const objective = {
+  listening: [
+    ['Vilciens uz Jelgavu atiet pulksten deviņos no otrā ceļa.', 'Cikos atiet vilciens?', ['8.00', '9.00', '10.00'], 1, 'deviņos 表示九点。'],
+    ['Tēja maksā divus eiro, bet kafija maksā trīs eiro.', 'Cik maksā kafija?', ['3 eiro', '2 eiro', '5 eiro'], 0, '题目问咖啡，trīs eiro 是三欧元。'],
+    ['Rīt veikals ir atvērts no desmitiem līdz sešiem.', 'Cikos veikals rīt ir atvērts?', ['8.00–16.00', '9.00–17.00', '10.00–18.00'], 2, '营业时间从十点到六点，结合店铺语境是 10:00 到 18:00。'],
+    ['Man ir divi bērni, dēls un meita.', 'Cik bērnu ir runātājam?', ['Viens', 'Divi', 'Trīs'], 1, 'divi bērni = 两个孩子。'],
+    ['Šodien Liepājā spīd saule, bet rīt līs lietus.', 'Kāds laiks rīt būs Liepājā?', ['Līs lietus.', 'Sniegs sniegs.', 'Spīdēs saule.'], 0, 'rīt 是明天，līs lietus 是将下雨。'],
+    ['Autobuss uz centru pietur pie bibliotēkas.', 'Kur pietur autobuss?', ['Pie skolas.', 'Pie veikala.', 'Pie bibliotēkas.'], 2, 'pie bibliotēkas 表示在图书馆旁。'],
+    ['Mūsu nodarbība piektdien sākas pulksten piecos pēcpusdienā.', 'Kurā dienā ir nodarbība?', ['Piektdien.', 'Pirmdien.', 'Trešdien.'], 0, 'piektdien = 在星期五。'],
+    ['Labdien! Vienu zupu un divas tējas, lūdzu.', 'Ko cilvēks pasūta?', ['Divas zupas un tēju.', 'Vienu zupu un divas tējas.', 'Divas kafijas.'], 1, 'vienu zupu 是一份汤，divas tējas 是两份茶。'],
+    ['Es dzīvoju Cēsīs, bet strādāju Valmierā.', 'Kur cilvēks strādā?', ['Cēsīs.', 'Rīgā.', 'Valmierā.'], 2, 'strādāju Valmierā 表示在瓦尔米耶拉工作。'],
+    ['Mans telefona numurs ir divi, pieci, astoņi, trīs, nulle, septiņi, viens, seši.', 'Kāds ir telefona numurs?', ['25830716', '28530716', '25837106'], 0, '按顺序是 2、5、8、3、0、7、1、6。'],
+  ],
+  reading: [
+    ['BIBLIOTĒKA\nPirmdien–piektdien 10.00–18.00\nSestdien 10.00–14.00\nSvētdien slēgta.', 'Kad bibliotēka ir slēgta?', ['Sestdien.', 'Svētdien.', 'Piektdien.'], 1, 'Svētdien slēgta 表示星期日关闭。'],
+    ['Sveika, Līga! Tiekamies otrdien pulksten 14.00 pie skolas. Marta', 'Kur viņas tiekas?', ['Pie skolas.', 'Pie stacijas.', 'Mājās.'], 0, 'pie skolas = 在学校旁。'],
+    ['Trauku veikals ir otrajā stāvā. Pārtikas veikals ir pirmajā stāvā.', 'Kur ir pārtikas veikals?', ['Otrajā stāvā.', 'Trešajā stāvā.', 'Pirmajā stāvā.'], 2, 'pirmajā stāvā = 在一楼。'],
+    ['Es esmu Mārtiņš. Es dzīvoju Rīgā. Mana māsa Liene dzīvo Talsos.', 'Kas dzīvo Talsos?', ['Mārtiņš.', 'Liene.', 'Mārtiņa brālis.'], 1, 'Liene 是住在 Talsi 的姐姐或妹妹。'],
+    ['Kafija – 2,50 €\nTēja – 1,80 €\nĀbolu sula – 2,00 €', 'Cik maksā ābolu sula?', ['2,00 €', '2,50 €', '1,80 €'], 0, 'ābolu sula 是苹果汁，价格为 2 欧元。'],
+    ['Pilsētas muzejs\nIeeja pieaugušajiem: 5 €\nBērniem līdz 7 gadu vecumam: bez maksas.', 'Kam ieeja ir bez maksas?', ['Visiem pieaugušajiem.', 'Visiem skolēniem.', 'Bērniem līdz 7 gadu vecumam.'], 2, 'bez maksas 表示免费。'],
+    ['Sveiki! Šodien es kavēšos. Būšu birojā pulksten 11.00. Jānis', 'Cikos Jānis būs birojā?', ['11.00', '10.00', '12.00'], 0, 'Būšu birojā pulksten 11.00 表示十一点到办公室。'],
+    ['Sestdien 16.00 – koncerts parkā. Lietus laikā koncerts notiek skolā.', 'Kur ir koncerts, ja līst lietus?', ['Parkā.', 'Skolā.', 'Muzejā.'], 1, 'Lietus laikā 表示下雨时。'],
+    ['Šodien ārste pieņem no 8.00 līdz 12.00. Rīt ārste nepieņem.', 'Kad ārste nepieņem?', ['Šodien.', 'Šodien no 8.00 līdz 12.00.', 'Rīt.'], 2, 'Rīt ārste nepieņem = 医生明天不接诊。'],
+    ['Aicinām uz Annas dzimšanas dienu 5. maijā pulksten 17.00 kafejnīcā «Liepa».', 'Kur būs svinības?', ['Kafejnīcā.', 'Skolā.', 'Annas mājās.'], 0, 'kafejnīcā = 在咖啡馆。'],
+  ],
+};
+
+const expressive = {
+  writing: [
+    ['Aizpildiet anketu!', '用虚构信息填五项：名、姓、城市、电话号码和语言。', 'Vārds: Anna\nUzvārds: Ozola\nPilsēta: Rīga\nTālrunis: 25830716\nValoda: ķīniešu valoda', ['五个字段都已填写', '名和姓分开、首字母大写', '电话和城市清楚可读', '语言名称拼写正确', '重音符号和大小写已检查']],
+    ['Uzrakstiet īsu ziņu!', '告诉老师你星期一不能上课。给一个简短原因，并问下次课几点。', 'Labdien! Pirmdien es nevaru atnākt uz nodarbību, jo strādāju. Cikos ir nākamā nodarbība?\nAr cieņu\nAnna', ['有称呼或开头', '写明星期一不能来', '提供了简短原因', '问了下次课的时间', '句子易读，拼写与标点已检查']],
+    ['Uzrakstiet par dzīvnieku!', '用五句话介绍一种动物。说它住哪儿、吃什么、什么颜色、喜欢什么，再加一条事实。', 'Kaķis dzīvo mājā. Tas ēd gaļu. Mans kaķis ir melns. Kaķim patīk gulēt. Kaķis labi redz tumsā.', ['交代居住地点', '说明食物', '说明颜色', '用了 patīk 表达喜好', '加了一条事实且句子可理解']],
+    ['Uzaiciniet draugu!', '邀请朋友喝茶，写明日期、时间、地点并请对方回复。', 'Sveiks, Jāni! Es gribu tevi uzaicināt uz tēju. Tiekamies sestdien pulksten trijos kafejnīcā “Liepa”. Vai tu vari atnākt? Līga', ['讲明邀请内容', '给出日期', '给出时间', '给出地点', '问对方能否来，表达可理解']],
+  ],
+  speaking: [
+    ['Pastāstiet par sevi!', '用 3–5 句话说出姓名、来自哪里、住在哪儿，再说工作或学习。', 'Labdien! Mani sauc Anna. Es esmu no Ķīnas. Es dzīvoju Rīgā. Es strādāju birojā un mācos latviešu valodu.', ['说出姓名', '说出来自哪里', '说出居住城市', '提到工作或学习', '声音清楚，关键字能听懂']],
+    ['Saruna kafejnīcā', '向店员打招呼、点一份食物和一杯饮品、问价并道谢。', 'Labdien! Es gribētu zupu un tēju, lūdzu. Cik tas maksā? Paldies!', ['打了招呼', '清楚说出食物', '清楚说出饮品', '主动问价', '表达礼貌，关键词可理解']],
+    ['Kāds ir laiks?', '说出今天的天气和温度，再说你在这种天气下通常做什么。', 'Šodien ir saulains laiks. Temperatūra ir divpadsmit grādi. Saulainā laikā es bieži eju uz parku.', ['提及今天', '描述天气', '说出温度', '描述通常做的活动', '能连贯说出三个短句']],
+    ['Uz ielas', '向路人问最近的公交站在哪，问步行要多久，然后道谢。', 'Labdien! Sakiet, lūdzu, kur ir tuvākā autobusa pietura? Cik ilgi jāiet? Paldies!', ['用礼貌的开头', '明确问公交站', '用了疑问词 kur', '问了步行时间', '说了谢谢，发音可理解']],
+  ],
+};
+
+const classroomTopics = [
+  ['第 11 课｜家庭与日常饮食', '水果、亲属关系、月份与节日、安娜的一日三餐。'],
+  ['第 12 课｜天气与地理（1）', '天气和温度的课堂例句、问时间、地形词与形容词。'],
+  ['第 12 课｜天气与地理（2）', '较完整的课堂笔记，包含天气例句、地理、形容词和比较级。'],
+  ['第 12 课｜天气与地理练习', '天气词填空、自然地理看图题、形容词变形和比较句。'],
+  ['第 13 课｜动词与频率课堂笔记', '动词分组、反身动词、第二类动词变位和频率表达。'],
+  ['第 13 课｜动词与频率练习', '现在时填空、看图说话、频率词和课堂听力题。'],
+  ['字母表与发音', '拉脱维亚语字母、国际音标、近似发音与例词。'],
+  ['G1 课程进度表', '按日期查看课程主题、材料名称和家庭作业。'],
+  ['想要与不想要', '看图练 Es gribu、Es negribu 和礼貌问句。'],
+  ['动物介绍作业', '围绕住处、食物、颜色、喜好等信息写一段短文。'],
+  ['10 月 26 日练习 · 参考答案', '颜色、年龄和味道的形容词，配合阴阳性名词。'],
+  ['10 月 26 日练习 · 空白版', '为名词填写 sarkans/sarkana、vecs/veca、garšīgs/garšīga。'],
+  ['10 月 30 日综合作业', '自我介绍填空、单复数、否定句、形容词词尾和问答。'],
+];
+
+const classDrills = [
+  ['01', 'Manas mātes vīrs ir mans ___.', 'tēvs', 'mans 后面用阳性主格 tēvs（父亲）。'],
+  ['02', 'Līst lietus. Laiks ir ___.', 'lietains', 'lietains 表示多雨的。'],
+  ['03', 'Kalns ir augsts. Monblāns ir ___ nekā Gaiziņkalns.', 'augstāks', 'augsts 的比较级是 augstāks。'],
+  ['04', 'Šodien temperatūra ir ___ (zems).', 'zema', 'temperatūra 是阴性，使用 zema。'],
+  ['05', 'Mēs ___ (gatavot) ēst.', 'gatavojam', 'mēs 搭配 gatavojam。'],
+  ['06', 'Viņš ___ (strādāt) birojā.', 'strādā', '第三人称在此用 strādā。'],
+  ['07', '补全长元音：m_te（母亲）', 'ā', 'māte 的第一个元音是长音 ā。'],
+  ['09', 'Es ___ gulēt.（我不想睡觉。）', 'negribu', 'gribu 前加 ne- 构成否定。'],
+  ['10', 'Kaķim ___ gulēt.（猫喜欢睡觉。）', 'patīk', '喜好用 patīk，kaķim 是与格。'],
+  ['11', '___ kaste（红色的盒子）', 'sarkana', 'kaste 是阴性，使用 sarkana。'],
+  ['12', '___ dzīvoklis（旧公寓）', 'vecs', 'dzīvoklis 是阳性，使用 vecs。'],
+  ['13', 'Viņš dzīvo Rīgā. → Viņš ___ Rīgā.', 'nedzīvo', '将 ne- 加在 dzīvo 前。'],
+];
+
+const resources = [
+  ['样题', 'VIAA 2026 年 A1 样题', '官方题型、正式时长、答案、评分表和听力文本。', 'https://www.viaa.gov.lv/lv/media/50712/download?attachment='],
+  ['听力', 'VIAA 官方听力原声', '打开考试大纲页面，选择“A1 klausīšanās ieraksts, 2026”，配合 PDF 第 10–12 页练习。', 'https://www.viaa.gov.lv/lv/parbaudes-programma'],
+  ['报名', 'VIAA 报名与考点日程', '核实报名办法、地点和适用的考试安排。', 'https://www.viaa.gov.lv/lv/registresanas-parbaudei'],
+  ['考点', '里加考试安排', '查看里加的具体级别与场次。', 'https://www.viaa.gov.lv/lv/valsts-valodas-prasmes-parbauzu-grafiks-riga'],
+  ['规则', '第 157 号法规', '第 47 条说明各项至少达到满分的 60%。', 'https://likumi.lv/ta/id/330669'],
+  ['自学', '拉脱维亚语言署 e-Laipa A1', '成人自学课程，可练词汇、语法、阅读和听力。', 'https://elaipa.lv/Home/A1'],
+  ['发音', 'Laipa 字母与发音', '练字母、元音、辅音、双元音和重音。', 'https://maciunmacies.valoda.lv/speles/Laipa/fonetika.html'],
+  ['课后', 'Laipa A1 分主题练习', '逐课完成与 Laipa A1 配套的自测题。', 'https://maciunmacies.valoda.lv/speles/Laipa/a1.html'],
+  ['查词', 'Tēzaurs 词典', '查释义、词形变化和使用例句。', 'https://tezaurs.lv/'],
+  ['选课', 'Live Latvia 学习资源', '比较课程、应用和其他拉脱维亚语材料。', 'https://livelatvia.lv/living-in-latvia/learn-latvian/latvian-language-learning-materials/'],
+];
