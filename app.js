@@ -180,13 +180,15 @@ function words(param) {
 }
 
 function audioButton(label, text, key) {
-  return button(svg('play') + label, 'audio', 'secondary', `data-text="${h(text)}" data-audio="${h(key)}"`);
+  const attributes = `data-text="${h(text)}" data-audio="${h(key)}"`;
+  return button(svg('play') + label, 'audio', 'secondary', attributes) +
+    button('慢速', 'audio', 'secondary', `${attributes} data-rate="0.8" aria-label="慢速${h(label)}"`);
 }
 
 function choicesForm(key, index, mode) {
   const [text, question, choices] = objective[key][index];
   const stimulus = key === 'listening'
-    ? `<div class="buttons">${audioButton('播放音频', text, `listening-${index}`)}${mode === 'practice' ? external('官方原声', resources[1][3]) : ''}</div><p class="audio-status" aria-live="polite"></p>`
+    ? `<div class="buttons">${audioButton('播放音频', text, `listening-${index}`)}${mode === 'practice' ? external('VIAA 真人原声', resources[1][3]) : ''}</div><p class="audio-status" aria-live="polite"></p>`
     : `<p class="example" lang="lv">${h(text)}</p>`;
   const items = `${stimulus}${options([question, choices], 'q-' + key + '-' + index, mode === 'mock' ? '' : index + 1)}`;
   return mode === 'mock'
@@ -314,7 +316,7 @@ function resourcesPage() {
   return head('官方考试与自学资源', '考试资料核对于 2026 年 12 月 12 日。', '资源') + `
     <section class="card"><h2>A1 考试速查</h2><div class="table-wrap"><table class="res-table"><thead><tr><th>项目</th><th>时长</th><th>形式</th><th>通过分数</th></tr></thead><tbody>${skillKeys.map((key, index) => `<tr><td>${skills[key][0]}</td><td>${index === 3 ? '约 ' : ''}${skills[key][3]} 分钟</td><td>${['电脑', '电脑', '纸笔', '视频或现场口试'][index]}</td><td>9 / 15</td></tr>`).join('')}</tbody></table></div><p>${external('VIAA 2026 年 A1 样题，第 3–5 页', resources[0][3])}</p></section>
     <section class="section"><div class="section-heading"><h2>样题、报名与课程</h2></div><div class="grid three">${resources.map(([type, title, description, href]) => `<article class="card res-card"><span class="pill">${type}</span><h3>${title}</h3><p>${description}</p>${external('打开资源', href)}</article>`).join('')}</div></section>
-    <p class="audio-status lesson-nav">内置语音由 ${external('eSpeak NG', 'https://github.com/espeak-ng/espeak-ng/releases/tag/1.52.0')} 合成。熟悉真实语速和口音时，使用 VIAA 原声及 Laipa 发音模块。</p>`;
+    <p class="audio-status lesson-nav">内置语音使用 ${external('Piper 的拉脱维亚语 Aivars 音色', 'https://huggingface.co/RaivisDejus/Piper-lv_LV-Aivars-medium')}。VIAA 原声及 Laipa 发音模块提供真人示范。</p>`;
 }
 
 function stopAudio() {
@@ -414,7 +416,7 @@ async function play(trigger) {
     const utterance = new SpeechSynthesisUtterance(trigger.dataset.text);
     utterance.voice = voice;
     utterance.lang = 'lv-LV';
-    utterance.rate = 0.83;
+    utterance.rate = Number(trigger.dataset.rate) || 1;
     utterance.onerror = error => {
       if (error.error !== 'interrupted' && error.error !== 'canceled') audioUnavailable(announce);
     };
@@ -427,7 +429,8 @@ async function play(trigger) {
 async function playLocal(trigger, announce) {
   const key = trigger.dataset.audio;
   if (typeof audioClips !== 'undefined' && audioClips.has(key)) {
-    const clip = new Audio(`audio/${key}.wav`);
+    const clip = new Audio(`audio/${key}.wav?v=2`);
+    clip.playbackRate = Number(trigger.dataset.rate) || 1;
     const status = trigger.closest('.exercise')?.querySelector('.audio-status');
     const clear = () => { if (status) status.textContent = ''; };
     clip.addEventListener('ended', clear, { once: true });
@@ -435,7 +438,7 @@ async function playLocal(trigger, announce) {
     playing = clip;
     try {
       await clip.play();
-      if (playing === clip && status) announce('正在播放离线语音…');
+      if (playing === clip && status) announce(clip.playbackRate < 1 ? '正在慢速播放…' : '正在播放…');
       return true;
     }
     catch {
