@@ -1,4 +1,5 @@
 function laipaPage(number) {
+  if (number === 'start') return beginnerStartPage();
   const index = Number(number) - 1;
   const unit = laipaBook[index];
   if (!unit) {
@@ -24,6 +25,29 @@ function laipaPage(number) {
     <div class="buttons lesson-nav">${index ? link('上一章', '#a1/' + index) : ''}${index < laipaBook.length - 1 ? link('下一章', '#a1/' + (index + 2), 'primary', 'arrow') : link('进入模拟考场', '#mock', 'primary', 'arrow')}</div>`;
 }
 
+function beginnerStartPage() {
+  return head('零基础的第一天', '用大约 15 分钟练会打招呼、说名字和说自己住在哪里。', '从第一句到 A1 考场') +
+    `<div class="grid two">
+      <section class="card"><span class="pill">3 分钟 · 听和模仿</span><h2 class="lesson-block">先把第一句说出口</h2>
+        <p class="example" lang="lv">Labdien! Mani sauc Anna.</p><p>您好！我叫安娜。</p>
+        <p>先听慢速，再听正常速度。跟读两遍，把 Anna 换成自己的名字。</p><div class="buttons lesson-nav">
+          ${audioButton('听第一句话', a1Vocabulary[0].lv, 'a1-word-' + a1Vocabulary[0].id)}
+          ${audioButton('听完整例句', lessons[0].example, 'lesson-0')}</div></section>
+      <section class="card"><span class="pill">5 分钟 · 认词</span><h2 class="lesson-block">只记五个马上能用的词</h2>
+        <p class="example" lang="lv">Labdien! · Paldies! · Lūdzu! · vārds · uzvārds</p><p>您好 · 谢谢 · 请 · 名 · 姓</p>
+        <p>先遮住中文回想一遍，再浏览第一章词汇。遇到报名表，试着区分 vārds 和 uzvārds。</p><div class="buttons lesson-nav">${link('打开第一章单词', '#vocabulary/1')}</div></section>
+      <section class="card"><span class="pill">4 分钟 · 学一个句型</span><h2 class="lesson-block">说出自己住在哪儿</h2>
+        <p class="example" lang="lv">Kur tu dzīvo? — Es dzīvoju Rīgā.</p><p>你住在哪里？——我住在里加。</p>
+        <p>先记住整句。想了解 Rīga 为什么变成 Rīgā，打开位置格，看一遍拆句，再做前两题。</p><div class="buttons lesson-nav">${link('看位置格的中文拆句', '#grammar/locative')}</div></section>
+      <section class="card"><span class="pill">3 分钟 · 说和写</span><h2 class="lesson-block">用自己的信息练一遍</h2>
+        <p>不看例句，说出问候、姓名和城市。再写下来，对照参考句检查大小写和长音。姓名可用虚构信息练习。</p>
+        <div class="buttons lesson-nav">${link('练初次见面口语', '#practice/speaking/1')}${link('练报名卡写作', '#practice/writing/1')}</div></section>
+    </div>
+    <section class="card section"><h2>怎么知道自己可以继续了</h2>
+      <p>能独立说出问候、姓名、住处，就接着学第一章。下次打开时先尝试再说一次，再做一次词义或拼写自测。</p>
+      <div class="buttons lesson-nav">${link('继续 Laipa 第 1 章', '#a1/1', 'primary', 'arrow')}${link('查看全部 12 章', '#a1')}</div></section>`;
+}
+
 let a1Quiz = null;
 let a1WordLimit = 32;
 
@@ -34,7 +58,7 @@ function vocabularyPage(number) {
   const retry = wordPool.filter(word => Object.values(saved.a1Vocabulary[word.id] || {}).includes(false)).length;
   const scopeName = scope === -1 ? '全部 12 章' : laipaBook[scope][1];
   if (a1Quiz?.scope === scope) return vocabularyTestPage(scopeName);
-  return head('A1 单词专区', '按主题听音、查词和自测。统计只计本词库中实际答过的词。', 'LAIPA A1') +
+  return head('A1 单词专区', '先按主题听音认词，再做词义选择和拼写自测。统计只计本词库中实际答过的词。', 'LAIPA A1') +
     `<div class="grid two vocab-dashboard">
       <section class="card"><h2>词汇自测</h2><p>${h(scopeName)} · ${wordPool.length} 个词和短语</p>
         <div class="fields lesson-nav">

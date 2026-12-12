@@ -5,6 +5,12 @@ const nav = document.querySelector('nav');
 const notice = document.querySelector('#notice');
 const pages = { home: '首页', a1: 'A1 路线', learn: '课程', classroom: '课内资料', grammar: '语法', vocabulary: 'A1 单词', practice: '专项练习', mock: '模拟考', resources: '资源' };
 const skillKeys = Object.keys(skills);
+const skillMethods = {
+  listening: ['先看题目在问时间、地点、价格还是人物。', '第一遍正常播放，先抓关键词；第二遍核对细节。跟不上时可用慢速。', '检查后对照原文，找出刚才漏听的词，再用正常速度听一遍。'],
+  reading: ['先读题目，圈出它要问的关键信息。', '在短文里找对应的人名、时间或地点。遇到生词可以先跳过。', '选完回到原句确认，再看中文解析。'],
+  writing: ['先把题目要求列成几条，例如时间、地点和原因。', '每条写一个短句。写完检查是否漏了任务要求，再检查变音符号。', '展开参考答案和自评清单，挑一句改成自己的表达。'],
+  speaking: ['先想好一句开场和两条要说的信息。', '说完再听回放，检查关键的名字、时间或请求能否听清。', '听一次参考表达，换回自己的信息再说一遍。'],
+};
 const paths = {
   listening: '<path d="M3 14v-3a9 9 0 0 1 18 0v3M3 13h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5Zm18 0h-3a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-5Z"/>',
   reading: '<path d="M12 6c-3-3-7-3-10-2v15c3-1 7-1 10 2 3-3 7-3 10-2V4c-3-1-7-1-10 2Zm0 0v15"/>',
@@ -80,7 +86,7 @@ function home() {
       <h1 class="latin" lang="lv">Sveiki!</h1>
       <h2>从第一句到 A1 考场</h2>
       <p>沿《Laipa A1》12 章学习，练词汇、语法和听说读写，再用模拟考检查短板。</p>
-      <div class="buttons">${link('进入 12 章 A1 路线', '#a1', 'primary', 'arrow')}${link('A1 单词自测', '#vocabulary')}</div>
+      <div class="buttons">${link('零基础从这里开始', '#a1/start', 'primary', 'arrow')}${link('进入 12 章 A1 路线', '#a1')}</div>
     </div><span class="photo-label" lang="lv">Vecrīga · Latvija</span></section>
     <section class="section"><div class="section-heading"><div><h2>四项专项练习</h2><p>从日常场景练起，找出需要加强的单项。</p></div><a class="text-link" href="#mock">进入模拟考 →</a></div>
       <div class="grid four">${skillCards()}</div></section>
@@ -228,7 +234,8 @@ function practice(param, number) {
   if (!skills[param]) return head('专项练习', '四项都练，及时回看解释和参考表达。', '练习') + sub + `<div class="grid four">${skillCards()}</div>`;
   const [zh, lv, description] = skills[param];
   const entries = objective[param] || expressive[param];
-  const section = `<div class="fields"><label>按 Laipa 主题练习<select id="a1-practice-chapter" data-skill="${param}"><option value="">全部练习</option>${laipaBook.map((unit, index) => `<option value="${index+1}" ${Number(number) === index+1 ? 'selected' : ''}>${index+1}. ${h(unit[1])}</option>`).join('')}</select></label></div>${chapter ? `<p class="material-actions"><a class="text-link" href="#a1/${number}">返回本章路线与 e-Laipa 原练习 →</a></p>` : ''}`;
+  const section = `<section class="card material-actions"><h3>零基础怎么练${zh}</h3><ol class="grammar-rules">${skillMethods[param].map(step => `<li>${h(step)}</li>`).join('')}</ol></section>
+    <div class="fields"><label>按 Laipa 主题练习<select id="a1-practice-chapter" data-skill="${param}"><option value="">全部练习</option>${laipaBook.map((unit, index) => `<option value="${index+1}" ${Number(number) === index+1 ? 'selected' : ''}>${index+1}. ${h(unit[1])}</option>`).join('')}</select></label></div>${chapter ? `<p class="material-actions"><a class="text-link" href="#a1/${number}">返回本章路线与 e-Laipa 原练习 →</a></p>` : ''}`;
   return head(zh + '训练', description + '。' + (param === 'listening' ? ' 内置练习使用合成音，可配合官方真人录音。' : ''), lv) + sub +
     section + entries.map((_, index) => {
       if (chapter && index !== a1PracticeStart[param] + Number(number) - 1) return '';
@@ -299,6 +306,7 @@ function results() {
   return head('模拟结果', `第 ${mock.set + 1} 套${mock.expired ? ' · 到时自动交卷' : ''}。60% 供练习对照，写作和口语使用自评，正式成绩由考官评定。`, '原创缩短练习') +
     `<div class="grid four result-grid">${skillKeys.map(key => `<div class="card"><h3>${skills[key][0]}</h3><strong id="score-${key}">${scoreLabel(key, result[key])}</strong><small>练习参考线 ${objective[key] ? '3 / 5' : '6 / 10'}</small></div>`).join('')}</div>
     <div class="buttons lesson-nav">${button('返回模拟考场', 'end-review', 'primary')}${link('复习错题', '#practice/wrong')}</div>
+    <section class="card lesson-nav" id="mock-review-next">${mockNextPractice(result)}</section>
     ${skillKeys.map(key => {
       const start = mock.set * (objective[key] ? 5 : 2);
       const count = objective[key] ? 5 : 2;
@@ -315,6 +323,15 @@ function results() {
           <div class="checklist">${checklist.map((point, num) => `<label><input type="checkbox" value="${key}-${index}-${num}" data-self="${key}" ${mock.checked.has(`${key}-${index}-${num}`) ? 'checked' : ''}> ${h(point)}</label>`).join('')}</div>${button('保存本项自评', 'self-score', 'secondary', `data-skill="${key}"`)}</article>`;
       }).join('')}</section>`;
     }).join('')}`;
+}
+
+function mockNextPractice(scores) {
+  const needsWork = skillKeys.filter(key => scores[key] !== null && scores[key] < (objective[key] ? 3 : 6));
+  const waiting = skillKeys.filter(key => scores[key] === null);
+  return `<h3>这次交卷后先练什么</h3>${needsWork.length ? `<p>本套练习中，先补 ${needsWork.map(key => skills[key][0]).join('、')}，做完再看错题。</p>
+    <div class="buttons lesson-nav">${needsWork.map(key => link('重练' + skills[key][0], '#practice/' + key)).join('')}</div>` : ''}
+    ${waiting.length ? `<p>向下查看${waiting.map(key => skills[key][0]).join('和')}的参考表达，完成自评后再比较四项表现。</p>` : ''}
+    ${!needsWork.length && !waiting.length ? `<p>本次四项均达到小测参考线。接下来用正式题量和时长练一套。</p><p>${external('VIAA A1 官方样题', resources[0][3])}</p>` : ''}`;
 }
 
 function scoreLabel(key, score) {
@@ -586,6 +603,7 @@ main.addEventListener('click', event => {
   if (action === 'self-score') {
     mock.attempt.scores[skill] = [...mock.checked].filter(value => value.startsWith(skill + '-')).length;
     document.getElementById('score-' + skill).textContent = scoreLabel(skill, mock.attempt.scores[skill]);
+    document.getElementById('mock-review-next').innerHTML = mockNextPractice(mock.attempt.scores);
     persist();
     flash(skills[skill][0] + '自评已保存。');
   }
